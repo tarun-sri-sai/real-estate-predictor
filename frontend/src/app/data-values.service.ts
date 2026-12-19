@@ -1,30 +1,24 @@
 import { HttpClient } from '@angular/common/http';
-import { Injectable } from '@angular/core';
+import { Service, inject, signal } from '@angular/core';
 
-@Injectable({
-  providedIn: 'root',
-})
+@Service()
 export class DataValuesService {
-  private dataValues: { [column: string]: any[] } = {};
+  private readonly http = inject(HttpClient);
 
-  constructor(private http: HttpClient) {
+  readonly dataValues = signal<{ [column: string]: any[] }>({});
+
+  constructor() {
     this.makeRequest();
   }
 
   makeRequest(): void {
-    this.http
-      .get<any>('http://localhost/api/data_values')
-      .subscribe({
-        next: (response) => {
-          this.dataValues = response['data_values'];
-        },
-        error: (err) => {
-          console.error('Unable to receive data values due to ', err);
-        },
-      });
-  }
-
-  getDataValues(): { [column: string]: any[] } {
-    return this.dataValues;
+    this.http.get<any>('http://localhost/api/data_values').subscribe({
+      next: (response) => {
+        this.dataValues.set(response['data_values']);
+      },
+      error: (err) => {
+        console.error('Unable to receive data values due to ', err);
+      },
+    });
   }
 }

@@ -1,35 +1,25 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
-import { Injectable } from '@angular/core';
+import { Service, inject, signal } from '@angular/core';
 
-@Injectable({
-  providedIn: 'root',
-})
+@Service()
 export class PriceService {
-  price: number = 0;
+  private readonly http = inject(HttpClient);
 
-  constructor(private http: HttpClient) {}
+  readonly price = signal(0);
 
   predictPrice(inputData: { [column: string]: any }): void {
     let params = new HttpParams();
     for (const key in inputData) {
-        params = params.append(key, JSON.stringify(inputData[key]));
+      params = params.append(key, JSON.stringify(inputData[key]));
     }
 
-    this.http
-      .get<any>('http://localhost/api/prediction', {
-        params
-      })
-      .subscribe({
-        next: (response) => {
-          this.price = response['price_in_lacs'];
-        },
-        error: (error) => {
-          console.log("Couldn't predict price due to ", error);
-        },
-      });
-  }
-
-  getPrice(): number {
-    return this.price;
+    this.http.get<any>('http://localhost/api/prediction', { params }).subscribe({
+      next: (response) => {
+        this.price.set(response['price_in_lacs']);
+      },
+      error: (error) => {
+        console.log("Couldn't predict price due to ", error);
+      },
+    });
   }
 }

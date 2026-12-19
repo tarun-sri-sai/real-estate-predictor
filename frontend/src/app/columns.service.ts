@@ -1,30 +1,24 @@
 import { HttpClient } from '@angular/common/http';
-import { Injectable } from '@angular/core';
+import { Service, inject, signal } from '@angular/core';
 
-@Injectable({
-  providedIn: 'root',
-})
+@Service()
 export class ColumnsService {
-  private columns: string[] = [];
+  private readonly http = inject(HttpClient);
 
-  constructor(private http: HttpClient) {
+  readonly columns = signal<string[]>([]);
+
+  constructor() {
     this.makeRequest();
   }
 
   makeRequest(): void {
-    this.http
-      .get<any>('http://localhost/api/column_names')
-      .subscribe({
-        next: (response) => {
-          this.columns = response['column_names'];
-        },
-        error: (err) => {
-          console.error('Unable to receive columns due to ', err);
-        },
-      });
-  }
-
-  getColumns(): string[] {
-    return this.columns;
+    this.http.get<any>('http://localhost/api/column_names').subscribe({
+      next: (response) => {
+        this.columns.set(response['column_names']);
+      },
+      error: (err) => {
+        console.error('Unable to receive columns due to ', err);
+      },
+    });
   }
 }
