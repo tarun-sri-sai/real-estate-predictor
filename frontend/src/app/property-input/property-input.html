@@ -1,0 +1,30 @@
+@for (column of columnsService.columns(); track column) {
+  <h6>
+    <div class="label">
+      <label [for]="column">
+        {{ transformColumnName(column) + ":" }}
+      </label>
+    </div>
+    @if (isEncoded(column)) {
+      <ng-select
+        class="form-select top-spacing"
+        [id]="column"
+        [(ngModel)]="selectedOption[column]"
+        [items]="dataValuesService.dataValues()[column]"
+        bindLabel="item"
+        bindValue="item"
+        [searchFn]="customSearch"
+        (change)="sendInput()"
+      >
+        <ng-template ng-option-tmp let-item="item">{{ item }}</ng-template>
+      </ng-select>
+    } @else {
+      <input
+        class="input top-spacing"
+        type="text"
+        [(ngModel)]="selectedOption[column]"
+        (change)="sendInput()"
+      />
+    }
+  </h6>
+}

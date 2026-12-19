@@ -1,12 +1,12 @@
-import { Component, signal } from '@angular/core';
-import { RouterOutlet } from '@angular/router';
+import { Component } from '@angular/core';
+import { PageTitle } from './page-title/page-title';
+import { PropertyInput } from './property-input/property-input';
+import { PriceResult } from './price-result/price-result';
 
 @Component({
-  imports: [RouterOutlet],
+  imports: [PageTitle, PropertyInput, PriceResult],
   selector: 'app-root',
   styleUrl: './app.css',
   templateUrl: './app.html',
 })
-export class App {
-  protected readonly title = signal('frontend');
-}
+export class App {}
